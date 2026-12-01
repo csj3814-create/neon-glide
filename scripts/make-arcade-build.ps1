@@ -4,7 +4,8 @@
 #  - CrazyGames SDK 로더와 서비스 워커 등록을 빼고 Arcade SDK(/__sdk/v1.js)를 넣는다.
 #    (플랫폼 게임 CDN은 서비스 워커 스크립트 요청을 403으로 막는다)
 #  - Firebase 리더보드를 끈다 (LB_URL=''). 순위는 플랫폼이 맡는다.
-#  - 게임 시작/종료를 Arcade.gameplay에, 게임오버 공식 점수(세 런 합계)를 Arcade.score.submit에 연결한다.
+#  - 게임 시작/종료를 Arcade.gameplay에, 게임오버 공식 점수(세 런 합계)를 Arcade.score.submit에 연결하고,
+#    게임오버 때 판 사이 광고(Arcade.ad.break)를 요청한다.
 #    플랫폼 밖에서 열면 SDK가 로컬 모드로 돌아가므로 이 빌드도 단독으로 열린다.
 #
 #   .\scripts\make-arcade-build.ps1
@@ -46,6 +47,8 @@ $stopNew = $stopLine + @"
     try { if (window.Arcade) window.Arcade.gameplay.stop(); } catch (_) {}
     // 공식 점수 = 오늘 세 런 최고점의 합. 어느 런을 개선해도 단조 증가하므로 그대로 최고점 보드에 맞는다.
     try { if (window.Arcade && submitScore > 0) window.Arcade.score.submit({ score: submitScore }); } catch (_) {}
+    // 판 사이 광고 요청. 첫 판 전 금지·90초 간격 같은 빈도 제한은 플랫폼이 판단한다.
+    try { if (window.Arcade) window.Arcade.ad.break('next'); } catch (_) {}
 "@ -replace "`r`n", "`n"
 $html = Replace-Once $html $stopLine $stopNew 'gameplayStop'
 
