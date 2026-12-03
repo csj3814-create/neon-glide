@@ -4,8 +4,9 @@
 #  - CrazyGames SDK 로더와 서비스 워커 등록을 빼고 Arcade SDK(/__sdk/v1.js)를 넣는다.
 #    (플랫폼 게임 CDN은 서비스 워커 스크립트 요청을 403으로 막는다)
 #  - Firebase 리더보드를 끈다 (LB_URL=''). 순위는 플랫폼이 맡는다.
-#  - 게임 시작/종료를 Arcade.gameplay에, 게임오버 공식 점수(세 런 합계)를 Arcade.score.submit에 연결하고,
-#    게임오버 때 판 사이 광고(Arcade.ad.break)를 요청한다.
+#  - 게임 시작/종료를 Arcade.gameplay에 연결한다. 게임오버 때 공식 점수(세 런 합계)가 오늘 저장된
+#    기록보다 높을 때만 Arcade.score.submit으로 알아서 제출하고, 결과("신기록 제출 완료")를 게임오버
+#    화면에 직접 띄운다 (플랫폼은 게임 위에 결과 창을 띄우지 않는다). 그리고 판 사이 광고(Arcade.ad.break)를 요청한다.
 #    플랫폼 밖에서 열면 SDK가 로컬 모드로 돌아가므로 이 빌드도 단독으로 열린다.
 #
 #   .\scripts\make-arcade-build.ps1
@@ -38,6 +39,17 @@ $html = Replace-Once $html $marker ("<script src=`"/__sdk/v1.js`"></script>`n" +
 $html = Replace-Once $html "const LB_URL = 'https://neon-glide-6e378-default-rtdb.firebaseio.com/neonglide';" "const LB_URL = '';   // Daily Arcade 빌드: 순위는 플랫폼이 맡는다" 'LB_URL'
 
 # --- 5. 게임플레이 구간과 점수 제출 ---
+# 제출 결과 문구(영어·한국어; 다른 언어는 T()가 영어로 폴백)와 오늘 저장된 기록.
+$tLine = "  const T = key => (I18N[lang] && I18N[lang][key]) || I18N.en[key] || '';"
+$tNew = $tLine + @"
+
+  // Daily Arcade 빌드: 게임오버 화면에 띄우는 기록 제출 결과
+  Object.assign(I18N.en, { arcadeNew: '✅ New record submitted · today {s} pts', arcadeSaved: '✅ Record saved · today {s} pts', arcadeGuest: 'Sign in to save your record' });
+  Object.assign(I18N.ko, { arcadeNew: '✅ 신기록 제출 완료 · 오늘 {s}점', arcadeSaved: '✅ 기록 저장됨 · 오늘 {s}점', arcadeGuest: '로그인하면 기록이 저장돼요' });
+  let arcadeBest = 0, arcadeDay = '';   // 오늘 플랫폼에 저장된 공식 점수 (같은 날 더 낮은 점수는 다시 보내지 않는다)
+"@ -replace "`r`n", "`n"
+$html = Replace-Once $html $tLine $tNew 'T 함수'
+
 $startLine = "    try { if (window.CrazyGames) CrazyGames.SDK.game.gameplayStart(); } catch (_) {}"
 $html = Replace-Once $html $startLine ($startLine + "`n    try { if (window.Arcade) window.Arcade.gameplay.start(); } catch (_) {}") 'gameplayStart'
 
@@ -46,7 +58,23 @@ $stopNew = $stopLine + @"
 
     try { if (window.Arcade) window.Arcade.gameplay.stop(); } catch (_) {}
     // 공식 점수 = 오늘 세 런 최고점의 합. 어느 런을 개선해도 단조 증가하므로 그대로 최고점 보드에 맞는다.
-    try { if (window.Arcade && submitScore > 0) window.Arcade.score.submit({ score: submitScore }); } catch (_) {}
+    // 오늘 저장된 기록보다 높을 때만 알아서 제출하고, 결과를 게임오버 화면(rank-hint)에 알린다.
+    try {
+      if (arcadeDay !== dateStr) { arcadeDay = dateStr; arcadeBest = 0; }
+      if (window.Arcade && submitScore > arcadeBest) {
+        const day = dateStr;
+        Promise.all([window.Arcade.score.submit({ score: submitScore }), window.Arcade.init()]).then(([r, ctx]) => {
+          const el = document.getElementById('rank-hint');
+          if (!r || !r.ok || day !== dateStr || !el) return;
+          if (r.saved) {
+            arcadeBest = Math.max(arcadeBest, r.best);
+            el.textContent = T(r.improved ? 'arcadeNew' : 'arcadeSaved').replace('{s}', r.best.toLocaleString());
+          } else if (ctx && ctx.mode === 'platform') {
+            el.textContent = T('arcadeGuest');
+          }
+        });
+      }
+    } catch (_) {}
     // 판 사이 광고 요청. 첫 판 전 금지·90초 간격 같은 빈도 제한은 플랫폼이 판단한다.
     try { if (window.Arcade) window.Arcade.ad.break('next'); } catch (_) {}
 "@ -replace "`r`n", "`n"
