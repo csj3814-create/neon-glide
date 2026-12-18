@@ -375,6 +375,9 @@
   body.short #over-left > button { padding: max(8px, calc(2.5 * var(--gh))) 12px; font-size: 13px; }
   body.short #over-left > #btn-share { min-width: 200px; }
   body.short #over-left > #btn-retry, body.short #over-left > #btn-runs { grid-column: auto; justify-self: stretch; }
+  /* 완주 뒤 '다음 런'이 맨 위 꽉 찬 단추가 되면 그 단추가 한 줄을 다 쓰고, 공유는 '오늘의 코스' 옆 반 칸으로 내려간다 */
+  body.short #over-left > #btn-retry:not(.ghost) { grid-column: 1 / -1; justify-self: center; min-width: 200px; }
+  body.short #over-left > #btn-share.ghost { grid-column: auto; justify-self: stretch; min-width: 0; }
 </style>
 </head>
 <body>
