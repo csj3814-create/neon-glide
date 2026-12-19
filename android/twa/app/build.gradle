@@ -22,17 +22,17 @@ plugins {
 
 def twaManifest = [
     applicationId: 'io.github.csj3814_create.neonglide',
-    hostName: 'neon.habitschool.kr', // The domain being opened in the TWA.
+    hostName: 'game.habitschool.kr', // The domain being opened in the TWA.
     launchUrl: '/', // The start path for the TWA. Must be relative to the domain.
-    name: 'NEON GLIDE — Daily Challenge', // The application name.
-    launcherName: 'NEON GLIDE', // The name shown on the Android Launcher.
-    themeColor: '#05010F', // The color used for the status bar.
-    themeColorDark: '#05010F', // The color used for the dark status bar.
-    navigationColor: '#05010F', // The color used for the navigation bar.
-    navigationColorDark: '#05010F', // The color used for the dark navbar.
-    navigationDividerColor: '#05010F', // The navbar divider color.
-    navigationDividerColorDark: '#05010F', // The dark navbar divider color.
-    backgroundColor: '#05010F', // The color used for the splash screen background.
+    name: 'Daily Arcade — 매일 게임 3판', // The application name.
+    launcherName: 'Daily Arcade', // The name shown on the Android Launcher.
+    themeColor: '#06051A', // The color used for the status bar.
+    themeColorDark: '#06051A', // The color used for the dark status bar.
+    navigationColor: '#06051A', // The color used for the navigation bar.
+    navigationColorDark: '#06051A', // The color used for the dark navbar.
+    navigationDividerColor: '#06051A', // The navbar divider color.
+    navigationDividerColorDark: '#06051A', // The dark navbar divider color.
+    backgroundColor: '#06051A', // The color used for the splash screen background.
     enableNotifications: false, // Set to true to enable notification delegation.
     // Every shortcut must include the following fields:
     // - name: String that will show up in the shortcut.
@@ -47,7 +47,7 @@ def twaManifest = [
     // 'customtabs' and 'webview'.
     fallbackType: 'customtabs',
     enableSiteSettingsShortcut: 'true',
-    orientation: 'landscape',
+    orientation: 'default',
 ]
 
 android {
@@ -57,8 +57,8 @@ android {
         applicationId "io.github.csj3814_create.neonglide"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 4
-        versionName "1.0.3"
+        versionCode 5
+        versionName "2.0.0"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
@@ -76,7 +76,7 @@ android {
 
         
             // This is used by Meta Quest.
-            resValue "string", "fullScopeUrl", 'https://neon.habitschool.kr/'
+            resValue "string", "fullScopeUrl", 'https://game.habitschool.kr/'
         
 
         

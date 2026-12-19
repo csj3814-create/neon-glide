@@ -2,7 +2,7 @@
   "name": "neon-glide-twa-build",
   "version": "1.0.0",
   "private": true,
-  "description": "Reproducible Trusted Web Activity wrapper for neon.habitschool.kr",
+  "description": "Reproducible Trusted Web Activity wrapper for game.habitschool.kr (Daily Arcade; was NEON GLIDE)",
   "scripts": {
     "bubblewrap": "bubblewrap",
     "verify:target-sdk": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-target-sdk.ps1"

@@ -1,5 +1,24 @@
 # NEON GLIDE Android TWA
 
+## Daily Arcade (from version code 5)
+
+On 2026-12-19 the owner chose to turn this listing into the Daily Arcade app instead of
+opening a new one. The package ID and the upload key stay the same; the wrapper now opens
+`https://game.habitschool.kr/` (version 2.0.0, code 5), any orientation, with the arcade icon
+from `arcade-icons/` (regenerate with a new `icon-512.png` and `icon-maskable-512.png`).
+
+Before the first upload of this version:
+
+1. The arcade must serve `/.well-known/assetlinks.json` with this package and both
+   certificates above, or the app shows an address bar. It lives in the daily-arcade repo at
+   `apps/web/public/.well-known/assetlinks.json`.
+2. Build as above. The mipmaps and splash pictures are already replaced, so
+   `bubblewrap update` is not needed for this version.
+3. The store listing (name, descriptions, pictures) changes in Play Console, not here.
+
+The listing still has no production access: a closed test with 12 testers for 14 days
+comes first (see `promo/beta-tester-recruit.md`).
+
 Reproducible Trusted Web Activity wrapper for the Play Store listing.
 It replaces the original PWABuilder-generated package, which was stuck at
 `targetSdkVersion 35` and therefore blocked by the Play policy that requires
