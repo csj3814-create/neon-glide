@@ -2,7 +2,7 @@
 // 게임 본문(HTML)은 네트워크 우선이라 배포한 변경이 다음 실행에 바로 보이고,
 // 아이콘·매니페스트 같은 정적 셸은 캐시 우선이라 재실행이 즉시 뜬다.
 // 네트워크가 없으면 둘 다 캐시로 떨어져 오프라인 플레이는 그대로 유지된다.
-const CACHE = 'neon-glide-v6';
+const CACHE = 'neon-glide-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

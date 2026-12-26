@@ -268,6 +268,27 @@
   .run-row.done { border-color: rgba(57, 255, 136, 0.45); }
   .run-row.locked { cursor: default; opacity: .45; border-color: rgba(255, 255, 255, 0.12); }
   .run-row.next { border-color: #ff2df7; box-shadow: 0 0 12px rgba(255, 45, 247, 0.3); }
+  .run-row .rg { grid-column: 1 / -1; font-size: 12px; font-weight: 600; color: #bfa8ff; }
+  .run-row .rg.done { color: #39ff88; }
+  .run-row.locked .rg { display: none; }
+  #goal-line.done { color: #39ff88; opacity: 1; }
+  #goal-badge { font-size: 18px !important; font-weight: 700 !important; color: #cbb8ff !important; text-shadow: 0 0 10px rgba(140, 100, 255, 0.9) !important; margin-left: 16px; align-self: center; }
+  #goal-badge.done { color: #39ff88 !important; }
+  /* 격납고: 지금 타는 기체. 양옆 화살표로 바꾸고, 잠긴 기체는 실루엣과 남은 과제 수만 보인다 */
+  #hangar { display: flex; align-items: center; gap: 4px; }
+  #hangar button { background: none; box-shadow: none; color: #7ff5ff; font-size: 18px; width: 44px; height: 44px; padding: 0; }
+  #ship-pic { display: block; width: 150px; height: 95px; margin: 0 auto; animation: hover 3.2s ease-in-out infinite; }
+  @keyframes hover { 50% { transform: translateY(-5px); } }
+  #ship-name { font-size: 15px; font-weight: 800; letter-spacing: .12em; color: #eafcff; }
+  #ship-need { font-size: 12px; color: #bfa8ff; margin-top: 2px; }
+  #hangar.fresh #ship-name { color: #39ff88; animation: feverPulse .5s infinite alternate; }
+  #start-left, #start-right { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  body.landscape #start-screen { flex-direction: row; flex-wrap: nowrap; gap: calc(3.5 * var(--gw)); }
+  body.landscape #start-left { flex: 0 1 470px; min-width: 0; }
+  body.landscape #start-right { flex: 0 0 auto; }
+  body.landscape #start-left h1 { font-size: clamp(30px, calc(4.6 * var(--gw)), 60px); white-space: nowrap; }
+  body.landscape #privacy-box { flex-basis: 100%; }
+  @media (prefers-reduced-motion: reduce) { #ship-pic { animation: none; } }
   #day-total { font-size: 15px; font-weight: 700; color: #ffe14d; }
   #day-total .dim { font-weight: 400; color: rgba(160,175,215,.8); }
   #medal-line { font-size: 19px; font-weight: 800; color: #ffe14d; }
@@ -330,11 +351,18 @@
   body.short .run-row { padding: 4px 9px; grid-template-columns: 44px 1fr auto auto; }
   body.short .run-row .rn, body.short .run-row .rl, body.short .run-row .rs { font-size: 10.5px; }
   body.short .run-row .rm { font-size: 12px; }
+  body.short .run-row .rg { font-size: 10.5px; line-height: 1.2; }
+  body.short .run-row { row-gap: 1px; min-height: 38px; }
+  body.short.landscape #run-list { width: min(330px, calc(45 * var(--gw))); }
+  body.short #start-left, body.short #start-right { gap: 5px; }
+  body.short #ship-pic { width: 104px; height: 66px; }
+  body.short #ship-name { font-size: 12px; } body.short #ship-need { font-size: 10.5px; margin-top: 0; }
+  body.short #goal-badge { font-size: 12px !important; margin-left: 10px; }
   body.short #day-total { font-size: 12px; }
   body.short #medal-line { font-size: 15px; }
   /* 런 목록이 주 UI가 됐으므로 설명문·부가 줄을 먼저 줄인다. 높이에 여유가 있으면 설명문은 조금 키운다 */
-  body.short #start-screen h1 { font-size: clamp(20px, calc(6 * var(--gh)), 28px); letter-spacing: .14em; }
-  body.short #start-screen #howto { font-size: max(9.5px, calc(2.2 * var(--gh))); line-height: 1.32; max-width: min(560px, calc(92 * var(--gw))); }
+  body.short #start-screen h1 { font-size: clamp(22px, calc(7.4 * var(--gh)), 32px); letter-spacing: .12em; }
+  body.short #start-screen #howto { font-size: 11px; line-height: 1.4; }
   body.short #start-screen .seed-tag { font-size: 9.5px; padding: 2px 7px; }
   body.short #start-screen #next-course { font-size: 9.5px; }
   body.short #start-screen #streak { font-size: 10px; }
@@ -383,26 +411,35 @@
 <body>
 <div id="rotator">
 <canvas id="game"></canvas>
-<div id="hud"><span id="score-live"></span><span id="mult-badge"></span><span id="gate-badge"></span></div>
+<div id="hud"><span id="score-live"></span><span id="mult-badge"></span><span id="gate-badge"></span><span id="goal-badge"></span></div>
 <div id="pause-btn" title="Pause">⏸</div>
 <div id="mute">🔊</div>
 <button id="fs-btn" title="Fullscreen">⛶</button>
 <select id="lang"></select>
 
 <div class="overlay" id="start-screen">
-  <h1>NEON GLIDE</h1>
-  <div class="seed-tag" id="seed-tag-start"></div>
-  <div id="next-course"></div>
-  <p class="sub" id="howto"></p>
-  <div class="best" id="streak"></div>
-  <div id="cal-wrap"><div id="cal-label"></div><div id="cal"></div></div>
-  <div id="ybadge"></div>
-  <div id="run-list"></div>
-  <div id="day-total"></div>
-  <div id="day-top"></div>
-  <button id="btn-start"></button>
-  <button class="ghost hidden" id="btn-install"></button>
-  <button class="linky" id="btn-privacy"></button>
+  <div id="start-left">
+    <h1>NEON GLIDE</h1>
+    <div id="hangar">
+      <button id="ship-prev" aria-label="◀">◀</button>
+      <div id="ship-view"><canvas id="ship-pic" width="300" height="190"></canvas><div id="ship-name"></div><div id="ship-need"></div></div>
+      <button id="ship-next" aria-label="▶">▶</button>
+    </div>
+    <p class="sub" id="howto"></p>
+    <div class="best" id="streak"></div>
+    <div id="cal-wrap"><div id="cal-label"></div><div id="cal"></div></div>
+    <button class="linky" id="btn-privacy"></button>
+  </div>
+  <div id="start-right">
+    <div class="seed-tag" id="seed-tag-start"></div>
+    <div id="next-course"></div>
+    <div id="ybadge"></div>
+    <div id="run-list"></div>
+    <div id="day-total"></div>
+    <div id="day-top"></div>
+    <button id="btn-start"></button>
+    <button class="ghost hidden" id="btn-install"></button>
+  </div>
   <div class="legal hidden" id="privacy-box"><span id="privacy-text"></span></div>
 </div>
 
@@ -420,6 +457,7 @@
     <div class="best" id="best-over"></div>
     <div class="sub" id="reached-line"></div>
     <div id="medal-line"></div>
+    <div class="sub" id="goal-line"></div>
     <div class="sub" id="overdrive-line"></div>
     <div class="sub" id="rank-line"></div>
     <div class="sub" id="rank-hint"></div>
@@ -504,7 +542,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   // ---------- 다국어 ----------
   const I18N = {
     en: { name: 'English',
-      howto: 'Hold to rise, release to dive.<br>A = brake · D = boost · P = pause (mobile: right half = rise, top left = boost, bottom left = brake).<br>🏁 <b>Three runs a day — warm-up, main, climax.</b> Clear one to unlock the next; your daily score is the sum of your best on each. Shave edges, thread lasers and pass on boost to build your ★ chain (skill pass +2 · star +1 · plain pass −1; 3 points = 1 level). At ×10 the tail turns rainbow and 🛡 appears — one crash is survivable, paid for in ★.<br><b>The exact same three courses for everyone in the world today.</b>',
       todayCourse: "Today's course", dailyCourse: 'daily course', best: "Today's best",
       start: "START TODAY'S RUN", over: 'GAME OVER', share: '📤 Share score', retry: 'Retry',
       copied: 'Score copied — challenge a friend! 📋',
@@ -516,7 +553,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       install: '📲 Install as app',
       cleared: '🏁 RUN {n} CLEARED!', clearTime: '⏱ Clear time {t}s',
       runTag1: 'Warm-up · lines', runTag2: 'Main · technique', runTag3: 'Climax',
-      dayTotal: "Today's total", startRun: '▶ PLAY RUN {n}', startImprove: '▶ IMPROVE A RUN',
+      dayTotal: "Today's total", startRun: '▶ PLAY RUN {n}',
       backToRuns: "Today's runs", retryRun: 'Retry RUN {n}', goRun: 'RUN {n} ▶',
       lockedRow: 'Clear RUN {n} first', unlockedMsg: '🔓 RUN {n} unlocked!',
       dayDoneMsg: '🏆 All three runs cleared today!', dayTotalLine: 'Daily total {s}',
@@ -529,7 +566,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       privacy: 'Privacy', privacyClose: 'Close',
       privacyText: 'No account, no tracking, no ads. The only thing that reaches our server is the name you type when you submit a score, along with that score and the date — it is public on the leaderboard. Your device holds an anonymous ID so that only you can improve your own entry, plus your settings and best scores, all in local storage. Clear your browser data and all of it is gone.' },
     ko: { name: '한국어',
-      howto: '누르고 있으면 상승, 떼면 하강.<br>A=감속 · D=가속 · P=일시정지 (모바일: 화면 오른쪽=상승 · 왼쪽 위=가속 · 왼쪽 아래=감속).<br>🏁 <b>하루에 세 코스 — 워밍업·본편·클라이맥스.</b> 하나를 완주하면 다음이 열리고, 오늘 점수는 세 코스 최고점의 합입니다. 가장자리를 스치듯 지나고, 레이저를 뚫고, 부스트로 통과하면 ★ 체인이 쌓입니다 (실력 플레이 +2 · 별 +1 · 밋밋한 통과 −1, 3점마다 한 단계). ×10이 되면 꼬리가 무지개가 되고 🛡 표시가 등니다 — 한 번은 ★를 치르고 살아납니다.<br><b>오늘은 전 세계가 똑같은 세 코스를 달립니다.</b>',
       todayCourse: '오늘의 코스', dailyCourse: '데일리 코스', best: '오늘의 최고 기록',
       start: '오늘의 코스 시작', over: 'GAME OVER', share: '📤 점수 공유하기', retry: '다시 도전',
       copied: '점수가 복사됐어요 — 친구에게 도전장을! 📋',
@@ -541,7 +577,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       install: '📲 앱으로 설치하기',
       cleared: '🏁 RUN {n} 완주!', clearTime: '⏱ 완주 기록 {t}초',
       runTag1: '워밍업 · 라인', runTag2: '본편 · 기술', runTag3: '클라이맥스',
-      dayTotal: '오늘 합계', startRun: '▶ RUN {n} 시작', startImprove: '▶ 기록 올리기',
+      dayTotal: '오늘 합계', startRun: '▶ RUN {n} 시작',
       backToRuns: '오늘의 코스', retryRun: 'RUN {n} 다시', goRun: 'RUN {n} 달리기 ▶',
       lockedRow: 'RUN {n} 완주 후 열림', unlockedMsg: '🔓 RUN {n} 열렸습니다!',
       dayDoneMsg: '🏆 오늘 세 코스 모두 완주!', dayTotalLine: '하루 합계 {s}점',
@@ -554,7 +590,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       privacy: '개인정보', privacyClose: '닫기',
       privacyText: '계정도, 추적도, 광고도 없습니다. 서버로 전송되는 것은 점수를 등록할 때 직접 입력한 이름과 그 점수·날짜뿐이며, 리더보드에 공개됩니다. 기기에는 본인만 자기 기록을 갱신할 수 있도록 익명 식별자가 저장되고, 설정과 최고 기록도 로컬에 남습니다. 브라우저 데이터를 지우면 전부 사라집니다.' },
     ja: { name: '日本語',
-      howto: '押すと上昇、離すと下降。<br>A=減速 · D=加速 · P=一時停止（モバイル: 右半分=上昇・左上=加速・左下=減速）。<br>⭐ 星は倍率アップ · 壁の通路は2〜3個のことも · 🔴 レーザーはブレーキで待とう!<br><b>今日のコースは世界中みんな同じ。</b>',
       todayCourse: '今日のコース', dailyCourse: 'デイリーコース', best: '今日のベスト',
       start: '今日のコースをプレイ', over: 'GAME OVER', share: '📤 スコアをシェア', retry: 'リトライ',
       copied: 'スコアをコピーしました — 友達に挑戦状を! 📋',
@@ -564,7 +599,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       revive: '🚀 コンティニュー(無料1回)', skipRevive: 'やめる', reached: 'ゲート{n}まで到達',
       rotate: '📱 スマホを横向きにしてください!', nextCourse: '🌍 次のコースまで {t}', yRank: '🏅 昨日: 世界{n}位!' },
     zh: { name: '中文',
-      howto: '按住上升，松开下降。<br>A=刹车 · D=加速 · P=暂停（手机: 右半边=上升·左上=加速·左下=刹车）。<br>⭐ 星星提升倍率 · 墙可能有2~3个通道 · 🔴 用刹车等激光熄灭!<br><b>今天全世界玩的是同一条赛道。</b>',
       todayCourse: '今日赛道', dailyCourse: '每日赛道', best: '今日最佳',
       start: '开始今日挑战', over: 'GAME OVER', share: '📤 分享成绩', retry: '再试一次',
       copied: '成绩已复制 — 向朋友发起挑战! 📋',
@@ -574,7 +608,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       revive: '🚀 继续 (免费1次)', skipRevive: '放弃', reached: '到达第{n}道门',
       rotate: '📱 请把手机横过来!', nextCourse: '🌍 距新赛道 {t}', yRank: '🏅 昨天: 世界第{n}名!' },
     es: { name: 'Español',
-      howto: 'Mantén pulsado para subir, suelta para bajar.<br>A = frenar · D = acelerar · P = pausa (móvil: derecha = subir, izq arriba = turbo, izq abajo = freno).<br>⭐ Las estrellas suben el multiplicador · los muros pueden tener 2–3 huecos · 🔴 ¡espera los láseres frenando!<br><b>Hoy todo el mundo juega el mismo recorrido.</b>',
       todayCourse: 'Recorrido de hoy', dailyCourse: 'recorrido diario', best: 'Mejor de hoy',
       start: 'JUGAR EL RECORRIDO DE HOY', over: 'GAME OVER', share: '📤 Compartir puntuación', retry: 'Reintentar',
       copied: '¡Puntuación copiada — reta a un amigo! 📋',
@@ -584,7 +617,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       revive: '🚀 CONTINUAR (gratis ×1)', skipRevive: 'No, gracias', reached: 'Llegaste a la puerta {n}',
       rotate: '📱 ¡Gira tu móvil!', nextCourse: '🌍 Nuevo recorrido en {t}', yRank: '🏅 Ayer: ¡#{n} del mundo!' },
     pt: { name: 'Português',
-      howto: 'Segure para subir, solte para descer.<br>A = frear · D = acelerar · P = pausa (celular: direita = subir, esq cima = turbo, esq baixo = freio).<br>⭐ Estrelas aumentam o multiplicador · muros podem ter 2–3 aberturas · 🔴 espere os lasers freando!<br><b>Hoje o mundo inteiro joga o mesmo percurso.</b>',
       todayCourse: 'Percurso de hoje', dailyCourse: 'percurso diário', best: 'Melhor de hoje',
       start: 'JOGAR O PERCURSO DE HOJE', over: 'GAME OVER', share: '📤 Compartilhar pontuação', retry: 'Tentar de novo',
       copied: 'Pontuação copiada — desafie um amigo! 📋',
@@ -594,7 +626,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       revive: '🚀 CONTINUAR (grátis ×1)', skipRevive: 'Não, obrigado', reached: 'Chegou ao portão {n}',
       rotate: '📱 Vire o celular de lado!', nextCourse: '🌍 Novo percurso em {t}', yRank: '🏅 Ontem: #{n} do mundo!' },
     fr: { name: 'Français',
-      howto: 'Maintenez pour monter, relâchez pour descendre.<br>A = frein · D = boost · P = pause (mobile : droite = monter, gauche haut = boost, gauche bas = frein).<br>⭐ Les étoiles montent le multiplicateur · les murs peuvent avoir 2–3 passages · 🔴 attendez les lasers en freinant !<br><b>Aujourd\'hui, le monde entier joue le même parcours.</b>',
       todayCourse: "Parcours du jour", dailyCourse: 'parcours quotidien', best: "Record du jour",
       start: 'JOUER LE PARCOURS DU JOUR', over: 'GAME OVER', share: '📤 Partager le score', retry: 'Réessayer',
       copied: 'Score copié — défiez un ami ! 📋',
@@ -604,7 +635,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       revive: '🚀 CONTINUER (gratuit ×1)', skipRevive: 'Non merci', reached: 'Porte {n} atteinte',
       rotate: '📱 Tournez votre téléphone !', nextCourse: '🌍 Nouveau parcours dans {t}', yRank: '🏅 Hier : n°{n} mondial !' },
     de: { name: 'Deutsch',
-      howto: 'Halten zum Steigen, loslassen zum Sinken.<br>A = Bremse · D = Boost · P = Pause (mobil: rechts = steigen, links oben = Boost, links unten = Bremse).<br>⭐ Sterne erhöhen den Multiplikator · Wände können 2–3 Öffnungen haben · 🔴 Laser mit der Bremse abwarten!<br><b>Heute spielt die ganze Welt denselben Kurs.</b>',
       todayCourse: 'Heutiger Kurs', dailyCourse: 'Tageskurs', best: 'Tagesbestwert',
       start: 'HEUTIGEN KURS SPIELEN', over: 'GAME OVER', share: '📤 Score teilen', retry: 'Nochmal',
       copied: 'Score kopiert — fordere einen Freund heraus! 📋',
@@ -614,7 +644,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       revive: '🚀 WEITER (gratis ×1)', skipRevive: 'Nein danke', reached: 'Tor {n} erreicht',
       rotate: '📱 Handy quer drehen!', nextCourse: '🌍 Neuer Kurs in {t}', yRank: '🏅 Gestern: Weltrang {n}!' },
     ru: { name: 'Русский',
-      howto: 'Держите — подъём, отпустите — спуск.<br>A — тормоз · D — ускорение · P — пауза (моб.: справа = подъём, слева верх = газ, слева низ = тормоз).<br>⭐ Звёзды повышают множитель · в стенах бывает 2–3 прохода · 🔴 пережидайте лазеры на тормозе!<br><b>Сегодня весь мир играет на одной трассе.</b>',
       todayCourse: 'Трасса дня', dailyCourse: 'ежедневная трасса', best: 'Лучший за день',
       start: 'ИГРАТЬ ТРАССУ ДНЯ', over: 'GAME OVER', share: '📤 Поделиться счётом', retry: 'Ещё раз',
       copied: 'Счёт скопирован — вызовите друга! 📋',
@@ -624,6 +653,53 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       revive: '🚀 ПРОДОЛЖИТЬ (бесплатно ×1)', skipRevive: 'Нет, спасибо', reached: 'Достигнуты врата {n}',
       rotate: '📱 Поверните телефон горизонтально!', nextCourse: '🌍 Новая трасса через {t}', yRank: '🏅 Вчера: #{n} в мире!' }
   };
+  // 조작·규칙 안내와 도전 과제 문구 (9개 언어 모두)
+  const MORE = {
+    en: { keys: 'Hold to rise, release to dive · <b>D</b> boost · <b>A</b> brake', touch: 'Hold the right side to rise · top left boost · bottom left brake',
+      loop: '⚡ Shave the walls and grab stars to charge. 💠 Boost through glass to smash it. 🛡 ×10 saves you once.',
+      goal_star: 'Grab {n} stars', goal_glass: 'Smash {n} glass walls', goal_close: 'Shave {n} walls', goal_boost: 'Boost through {n} gates', goal_mult: 'Reach ×{n}',
+      goalDone: 'Challenge complete!', newShip: 'New ship: {s}', shipNeed: '{n} more challenges', glassHint: 'Boost through the glass!', drainHold: 'Battery empty: let go of boost and brake', drainWait: 'Charging…' },
+    ko: { keys: '누르고 있으면 상승, 떼면 하강 · <b>D</b> 부스트 · <b>A</b> 감속', touch: '화면 오른쪽을 누르면 상승 · 왼쪽 위 부스트 · 왼쪽 아래 감속',
+      loop: '⚡ 벽을 스치고 별을 먹으면 충전돼요. 💠 부스트로 유리벽을 깨세요. 🛡 ×10이면 한 번 살아나요.',
+      goal_star: '별 {n}개 먹기', goal_glass: '유리벽 {n}장 깨기', goal_close: '벽 {n}번 스치기', goal_boost: '부스트로 {n}번 통과', goal_mult: '×{n} 만들기',
+      goalDone: '도전 과제 성공!', newShip: '새 기체 {s}', shipNeed: '도전 과제 {n}개 더', glassHint: '유리벽은 부스트로 깨세요!', drainHold: '배터리 방전: 부스트·감속에서 손을 떼세요', drainWait: '충전 중…' },
+    ja: { keys: '押すと上昇、離すと下降 · <b>D</b> ブースト · <b>A</b> 減速', touch: '右側を押すと上昇 · 左上ブースト · 左下減速',
+      loop: '⚡ 壁をかすめ、星を取ると充電。💠 ブーストでガラスを割ろう。🛡 ×10なら一度だけ助かる。',
+      lockedRow: 'RUN {n} クリアで解放', startRun: '▶ RUN {n} スタート', goRun: 'RUN {n} へ ▶', retryRun: 'RUN {n} をもう一度', runTag1: 'ウォームアップ', runTag2: '本番', runTag3: 'クライマックス', backToRuns: '今日のコース', dayTotal: '今日の合計',
+      goal_star: '星を{n}個取る', goal_glass: 'ガラスを{n}枚割る', goal_close: '壁を{n}回かすめる', goal_boost: 'ブーストで{n}回通過', goal_mult: '×{n}に到達',
+      goalDone: 'チャレンジ達成!', newShip: '新しい機体 {s}', shipNeed: 'あとチャレンジ{n}個', glassHint: 'ガラスはブーストで割ろう!', drainHold: '電池切れ：ブーストと減速を離して', drainWait: '充電中…' },
+    zh: { keys: '按住上升，松开下降 · <b>D</b> 加速 · <b>A</b> 减速', touch: '按右侧上升 · 左上加速 · 左下减速',
+      loop: '⚡ 擦墙和吃星星会充电。💠 加速撞碎玻璃。🛡 ×10可保命一次。',
+      lockedRow: '先完成 RUN {n}', startRun: '▶ 开始 RUN {n}', goRun: '前往 RUN {n} ▶', retryRun: '再玩 RUN {n}', runTag1: '热身', runTag2: '正赛', runTag3: '高潮', backToRuns: '今日赛道', dayTotal: '今日合计',
+      goal_star: '吃{n}颗星', goal_glass: '撞碎{n}块玻璃', goal_close: '擦墙{n}次', goal_boost: '加速通过{n}次', goal_mult: '达到×{n}',
+      goalDone: '挑战完成!', newShip: '新飞船 {s}', shipNeed: '还差{n}个挑战', glassHint: '加速撞碎玻璃!', drainHold: '电量耗尽：请松开加速和减速', drainWait: '充电中…' },
+    es: { keys: 'Mantén para subir, suelta para bajar · <b>D</b> turbo · <b>A</b> freno', touch: 'Lado derecho: subir · arriba izq.: turbo · abajo izq.: freno',
+      loop: '⚡ Roza los muros y toma estrellas para cargar. 💠 Rompe el cristal con turbo. 🛡 ×10 te salva una vez.',
+      lockedRow: 'Completa antes la RUN {n}', startRun: '▶ JUGAR RUN {n}', goRun: 'IR A RUN {n} ▶', retryRun: 'Repetir RUN {n}', runTag1: 'Calentamiento', runTag2: 'Principal', runTag3: 'Clímax', backToRuns: 'Circuitos de hoy', dayTotal: 'Total de hoy',
+      goal_star: 'Toma {n} estrellas', goal_glass: 'Rompe {n} cristales', goal_close: 'Roza {n} muros', goal_boost: 'Pasa {n} con turbo', goal_mult: 'Llega a ×{n}',
+      goalDone: '¡Reto superado!', newShip: 'Nueva nave: {s}', shipNeed: 'Faltan {n} retos', glassHint: '¡Rompe el cristal con turbo!', drainHold: 'Sin batería: suelta turbo y freno', drainWait: 'Cargando…' },
+    pt: { keys: 'Segure para subir, solte para descer · <b>D</b> turbo · <b>A</b> freio', touch: 'Lado direito: subir · alto à esq.: turbo · baixo à esq.: freio',
+      loop: '⚡ Raspe nas paredes e pegue estrelas para carregar. 💠 Quebre o vidro com turbo. 🛡 ×10 salva você uma vez.',
+      lockedRow: 'Conclua antes a RUN {n}', startRun: '▶ JOGAR RUN {n}', goRun: 'IR PARA RUN {n} ▶', retryRun: 'Repetir RUN {n}', runTag1: 'Aquecimento', runTag2: 'Principal', runTag3: 'Clímax', backToRuns: 'Percursos de hoje', dayTotal: 'Total de hoje',
+      goal_star: 'Pegue {n} estrelas', goal_glass: 'Quebre {n} vidros', goal_close: 'Raspe {n} paredes', goal_boost: 'Passe {n} com turbo', goal_mult: 'Chegue a ×{n}',
+      goalDone: 'Desafio concluído!', newShip: 'Nova nave: {s}', shipNeed: 'Faltam {n} desafios', glassHint: 'Quebre o vidro com turbo!', drainHold: 'Sem bateria: solte turbo e freio', drainWait: 'Carregando…' },
+    fr: { keys: 'Maintenez pour monter, relâchez pour plonger · <b>D</b> turbo · <b>A</b> frein', touch: 'Côté droit : monter · haut gauche : turbo · bas gauche : frein',
+      loop: '⚡ Frôlez les murs et prenez les étoiles pour recharger. 💠 Brisez le verre au turbo. 🛡 ×10 vous sauve une fois.',
+      lockedRow: 'Terminez d\'abord la RUN {n}', startRun: '▶ JOUER RUN {n}', goRun: 'VERS RUN {n} ▶', retryRun: 'Rejouer RUN {n}', runTag1: 'Échauffement', runTag2: 'Principal', runTag3: 'Final', backToRuns: 'Parcours du jour', dayTotal: 'Total du jour',
+      goal_star: 'Prenez {n} étoiles', goal_glass: 'Brisez {n} vitres', goal_close: 'Frôlez {n} murs', goal_boost: 'Passez {n} au turbo', goal_mult: 'Atteignez ×{n}',
+      goalDone: 'Défi réussi !', newShip: 'Nouveau vaisseau : {s}', shipNeed: 'Encore {n} défis', glassHint: 'Brisez le verre au turbo !', drainHold: 'Batterie vide : lâchez turbo et frein', drainWait: 'Recharge…' },
+    de: { keys: 'Halten zum Steigen, loslassen zum Sinken · <b>D</b> Boost · <b>A</b> Bremse', touch: 'Rechts halten: steigen · links oben: Boost · links unten: Bremse',
+      loop: '⚡ Wände streifen und Sterne sammeln lädt auf. 💠 Glas mit Boost zerschlagen. 🛡 ×10 rettet dich einmal.',
+      lockedRow: 'Erst RUN {n} schaffen', startRun: '▶ RUN {n} STARTEN', goRun: 'ZU RUN {n} ▶', retryRun: 'RUN {n} noch mal', runTag1: 'Aufwärmen', runTag2: 'Hauptlauf', runTag3: 'Finale', backToRuns: 'Heutige Strecken', dayTotal: 'Heute gesamt',
+      goal_star: '{n} Sterne sammeln', goal_glass: '{n} Glaswände brechen', goal_close: '{n} Wände streifen', goal_boost: '{n} Tore mit Boost', goal_mult: '×{n} erreichen',
+      goalDone: 'Aufgabe geschafft!', newShip: 'Neues Schiff: {s}', shipNeed: 'Noch {n} Aufgaben', glassHint: 'Mit Boost durchs Glas!', drainHold: 'Akku leer: Boost und Bremse loslassen', drainWait: 'Lädt…' },
+    ru: { keys: 'Держите — вверх, отпустите — вниз · <b>D</b> ускорение · <b>A</b> тормоз', touch: 'Справа: вверх · слева сверху: ускорение · слева снизу: тормоз',
+      loop: '⚡ Задевайте края и берите звёзды — это зарядка. 💠 Бейте стекло на ускорении. 🛡 ×10 спасает один раз.',
+      lockedRow: 'Сначала пройдите RUN {n}', startRun: '▶ НАЧАТЬ RUN {n}', goRun: 'К RUN {n} ▶', retryRun: 'Ещё раз RUN {n}', runTag1: 'Разминка', runTag2: 'Основной', runTag3: 'Кульминация', backToRuns: 'Трассы дня', dayTotal: 'Итог дня',
+      goal_star: 'Звёзды: {n}', goal_glass: 'Разбить стёкол: {n}', goal_close: 'Пройти впритирку: {n}', goal_boost: 'Ворота на ускорении: {n}', goal_mult: 'Набрать ×{n}',
+      goalDone: 'Задание выполнено!', newShip: 'Новый корабль: {s}', shipNeed: 'Ещё заданий: {n}', glassHint: 'Бейте стекло на ускорении!', drainHold: 'Батарея пуста: отпустите ускорение и тормоз', drainWait: 'Зарядка…' },
+  };
+  for (const k of Object.keys(MORE)) Object.assign(I18N[k], MORE[k]);
   let lang = localStorage.getItem('ng-lang');
   if (!lang || !I18N[lang]) {
     const nav = (navigator.language || 'en').toLowerCase();
@@ -647,7 +723,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   langSel.addEventListener('pointerdown', e => e.stopPropagation());
 
   function applyLang() {
-    document.getElementById('howto').innerHTML = T('howto');
+    document.getElementById('howto').innerHTML = T(isTouch ? 'touch' : 'keys') + '<br>' + T('loop');
+    renderHangar();
     document.getElementById('seed-tag-start').textContent = `📅 ${T('todayCourse')} · ${dateStr} (UTC)`;
     document.getElementById('seed-tag-over').textContent = `📅 ${dateStr} (UTC) ${T('dailyCourse')}`;
     document.getElementById('btn-start').textContent = T('start');
@@ -859,13 +936,17 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   // 예전에는 점수의 63%가 '게이트를 그냥 지나가기'였다. 오래 버티는 사람이 이기는 구조라
   // 가장 안전하고 지루한 플레이가 최적해였다. 이제 기본 통과는 거의 점수를 주지 않고
   // 아슬아슬한 라인·레이저 관통·부스트 통과 같은 실력 플레이가 점수를 만든다.
-  const SC_GATE = 6, SC_STAR = 20, SC_CLOSE = 14, SC_THREAD = 30, SC_BOOST = 10;
+  const SC_GATE = 6, SC_STAR = 20, SC_CLOSE = 14, SC_THREAD = 30, SC_BOOST = 10, SC_SMASH = 40;
   // 체인은 실력 플레이 3번에 ★ 한 단계. 밋밋하게 지나가면 1씩 깎이므로
   // 절반 넘게 붙어서 달려야 배율이 오른다 — 안전 운전만으로는 ×10에 닿지 않는다.
   // 실력 +2 · 별 +1 · 밋밋한 통과 −1, 3점마다 한 단계.
   // 예전엔 실력도 +1이라 깎이는 쪽과 1:1이었다. 게이트 절반을 아슬아슬하게 붙어도
   // 체인이 제자리였고, ×10에 필요한 27점은 사실상 닿을 수 없는 숫자였다.
   const CHAIN_PER_LEVEL = 3, CHAIN_PENALTY = 1, CHAIN_SKILL = 2;
+  // 체인은 ×10에 필요한 27보다 조금만 더 쌓인다. 한도가 없던 때는 50 넘게 쌓아 두고 방패를 써도
+  // ×10이 그대로라, 방패가 연달아 다시 나와 여러 번 부딪혀도 죽지 않았다 (2026-12-26 제보).
+  const CHAIN_MAX = 30;
+  function addChain(n) { chain = Math.max(0, Math.min(CHAIN_MAX, chain + n)); }
   function multOf(c) { return 1 + Math.min(9, (c / CHAIN_PER_LEVEL) | 0); }
   let chain = 0;                           // 연속 실력 플레이 카운터 (= 배율의 원천)
   // ×10에 올라서면 잠깐은 무지개를 붙잡아 둔다. 예전엔 체인 27에서 ×10이 켜지고
@@ -884,7 +965,15 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   let cleanGates = 0;                      // 노미스로 지나온 게이트 수 (연출용)
   let speedF = 1;                          // 브레이크/부스트 속도 배율
   let keyThrottle = 0, mouseBrake = false, touchBrake = false, touchBoost = false;
-  let energy = 100;                        // 가감속 에너지 (부스트/브레이크 소모, 순항 시 회복)
+  // 가감속 배터리. 순항하면 천천히, 벽을 스치거나 별을 먹거나 유리벽을 깨면 바로 찬다 —
+  // 잘 날수록 부스트를 오래 쓰고, 부스트로 유리벽을 깨면 다시 찬다.
+  const E_BOOST = 30, E_BRAKE = 22, E_REST = 18, E_READY = 25;
+  const E_CLOSE = 12, E_THREAD = 20, E_STAR = 6, E_SMASH = 16;
+  let energy = 100, gainT = 0;             // gainT: 방금 충전된 표시가 남은 시간
+  // 바닥나면 잠긴다. 손을 한 번 떼고 E_READY까지 차야 다시 켜진다. 예전에는 0이 된 다음 프레임에 조금 찬 만큼
+  // 바로 다시 켜져서, 누르고만 있으면 배터리 0으로도 부스트 점수와 체인이 끝없이 쌓였다 (2026-12-26 제보).
+  let drained = false, drainHeld = false;
+  function charge(n) { energy = Math.min(100, energy + n); gainT = 0.4; }
   let invulnT = 0;                         // MAX 방패 발동 후 무적 시간
   // MAX 모드(×10) 방패: 벽 −10★, 레이저 −5★ 하며 살아남기. 방패 발동 성공 시 true
   // 방패를 쓰면 체인이 0으로 날아가 ×1이 됐다 — 한 번 살아나고도 남는 게 없었다.
@@ -893,7 +982,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   function maxShield(cost) {
     if (mult < 10) return false;
     maxHoldT = 0;                          // 방패를 썼으면 보유 시간도 여기서 끝난다
-    chain = Math.max(SHIELD_FLOOR, chain - cost * CHAIN_PER_LEVEL);
+    chain = Math.max(SHIELD_FLOOR, Math.min(CHAIN_MAX, chain) - cost * CHAIN_PER_LEVEL);
     mult = multOf(chain);
     updateHud();
     popup(player.x + 22, player.y - 42, '🛡 −' + cost + '★', '#ffe14d');
@@ -902,16 +991,14 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     shakeT = 0.22;
     return true;
   }
+  let banner = '', hintT = 0;              // 화면 위쪽에 잠깐 뜨는 한 줄 (한 번에 하나)
   let gateSeq = 0;                         // 코스에서 다음에 투입할 게이트 번호
   let reviveUsed = false, reviveTimer = null;
   let lastRun = null, yRankIdx = -1;       // 언어 재적용용 마지막 게임오버 데이터
   let submitScore = 0;                     // 리더보드에 올라가는 공식 점수 (피니시 라인 기준)
   const BESTG_KEY = 'neonglide-bestg-' + dateStr;
   let bestG = +(localStorage.getItem(BESTG_KEY) || 0);   // 오늘 최고 도달 게이트
-  function throttleNow() {
-    const want = keyThrottle !== 0 ? keyThrottle : (mouseBrake || touchBrake ? -1 : (touchBoost ? 1 : 0));
-    return (want !== 0 && energy <= 0) ? 0 : want;   // 에너지 소진 시 순항 강제
-  }
+  function throttleWant() { return keyThrottle !== 0 ? keyThrottle : (mouseBrake || touchBrake ? -1 : (touchBoost ? 1 : 0)); }
 
   function updateHud() {
     document.getElementById('score-live').textContent = score;
@@ -924,6 +1011,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     document.getElementById('gate-badge').textContent =
       gatesPassed >= CUR.len ? 'R' + (runIdx + 1) + ' 🏁 OVERDRIVE ' + (gatesPassed - CUR.len)
       : (gatesPassed > 0 ? 'R' + (runIdx + 1) + '  ' + gatesPassed + ' / ' + CUR.len : '');
+    const q = GOALS[runIdx], gb = document.getElementById('goal-badge'), open = !goalDone[runIdx];
+    gb.textContent = open && !finished ? '🎯 ' + (q.k === 'mult' ? '×' + topMult + ' / ×' + q.n : GOAL_ICON[q.k] + ' ' + goalNow() + ' / ' + q.n) : (goalJust ? '🎯 ✓' : '');
+    gb.classList.toggle('done', goalJust);
   }
   function popup(x, y, txt, color) {
     popups.push({ x, y, txt, color, life: 0.9 });
@@ -1060,14 +1150,44 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
   function buildCourse(ri) {
     const r = mulberry32(hashStr('NEONGLIDE-DAILY-v3:' + dateStr + ':' + RUNS[ri].key));
-    const list = [];
+    const list = [], from = [];
     let anchor = H / 2;
     for (let i = 1; i <= RUNS[ri].len; i++) {
       const made = makeGateSpec(r, i, anchor);
+      from.push(anchor);
       anchor = made.anchor;
       list.push(made.spec);
     }
+    addGlass(list, from, mulberry32(hashStr('NEONGLIDE-GLASS-v1:' + dateStr + ':' + RUNS[ri].key)));
     return list;
+  }
+
+  // 유리벽: 막힌 벽의 한 토막을 유리로 바꾼다. 부스트로 달리면 깨고 지나가 큰 점수를 얻고, 아니면 벽과 같다.
+  // 원래 통로는 하나도 건드리지 않고 난수도 따로 쓰므로, 유리벽을 무시하면 예전과 똑같은 코스다.
+  const GLASS_HALF = 64, GLASS_FROM = 4;
+  function addGlass(list, from, r) {
+    const spots = [];
+    // 순항으로 다가가 닿기 직전에 부스트를 거는 사람이 오르내릴 수 있는 높이 (봇으로 재서 맞췄다)
+    // 내려가는 쪽이 더 느리게 물리므로 덜 내려가게 둔다
+    const far = (i, move) => Math.abs(move) > Math.min(250, 370 * (list[i].dx / speedAt(list[i].idx) * 0.9 - 0.25) - (move > 0 ? 80 : 40));
+    list.forEach((g, i) => {
+      const roll = r(), pick = r();
+      if (g.idx < GLASS_FROM || g.idx === list.length || g.amp) return;
+      const ok = [];
+      for (let cy = 80; cy <= H - 80; cy += 10) {
+        if (far(i, cy - from[i]) || far(i + 1, from[i + 1] - cy)) continue;   // 앞뒤 통로에서 모두 닿는 높이에만
+        if (g.gaps.every(p => Math.abs(p.cy - cy) > p.half * (1 + g.pulseAmp) + GLASS_HALF + 18)) ok.push(cy);
+      }
+      if (ok.length) spots.push({ g, i, roll, cy: ok[(pick * ok.length) | 0] });
+    });
+    // 주사위가 낮은 순서로 고르되 바로 이어서 나오지는 않게
+    const want = Math.round(list.length * 0.2), used = new Set();
+    for (const q of spots.sort((a, b) => a.roll - b.roll)) {
+      if (used.size >= want) break;
+      if (used.has(q.i - 1) || used.has(q.i + 1)) continue;
+      used.add(q.i);
+      q.g.gaps.push({ cy: q.cy, half: GLASS_HALF, laser: null, segTop: false, glass: true });
+    }
   }
 
   // 순항(부스트·브레이크 없이)으로 완주했을 때의 예상 시간 — 타임 보너스의 기준선
@@ -1078,7 +1198,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   }
 
   // 이론상 만점: 모든 게이트에서 CLOSE+BOOST, 레이저는 전부 관통, 별은 전부 획득,
-  // 체인이 한 번도 끊기지 않았을 때. 메달 기준선은 이 값의 비율로 정해진다.
+  // 체인이 한 번도 끊기지 않았을 때. 메달 기준선은 이 값의 비율로 정해진다. 유리벽 점수는 덤이라 넣지 않는다.
   function estimateMax(list) {
     let c = 0, total = 0;
     for (const spec of list) {
@@ -1112,7 +1232,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       x, idx: spec.idx,
       gaps: spec.gaps.map(g => ({
         cy: g.cy, half: g.half, segTop: g.segTop,
-        laser: g.laser ? { full: g.laser.full, pulse: g.laser.pulse } : null
+        laser: g.laser ? { full: g.laser.full, pulse: g.laser.pulse } : null,
+        glass: !!g.glass, broken: false
       })),
       color: spec.color, passed: false,
       pulse: spec.pulse, amp: spec.amp, phase: spec.phase, pulseAmp: spec.pulseAmp,
@@ -1204,7 +1325,101 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   function allCleared() { for (let i = 0; i < RUN_N; i++) if (!runClear[i]) return false; return true; }
   function nextRun() {
     for (let i = 0; i < RUN_N; i++) if (!runClear[i] && runUnlocked(i)) return i;
-    return runIdx;
+    return lastRun ? lastRun.run : RUN_N - 1;     // 다 끝냈으면 방금 달린 코스, 막 들어왔으면 마지막 코스
+  }
+
+  // ---------- 도전 과제와 기체 ----------
+  // 코스마다 하루 하나씩, 날짜로 정해지는 과제. 달리는 중에 채우는 순간 성공이고(죽어도 남는다),
+  // 지금까지 해낸 수가 쌓이면 새 기체가 열린다. 기체는 모양만 다르다 — 점수에는 아무 영향이 없다.
+  const GOAL_KEY = 'ng-goals';
+  let goalDone = [], goalTotal = 0;
+  for (let i = 0; i < RUN_N; i++) goalDone.push(false);
+  try {
+    const o = JSON.parse(localStorage.getItem(GOAL_KEY) || '{}');
+    goalTotal = Math.max(0, o.t | 0);
+    if (o.d === dateStr && Array.isArray(o.b)) for (let i = 0; i < RUN_N; i++) goalDone[i] = !!o.b[i];
+  } catch (_) {}
+  const GOALS = (() => {
+    const r = mulberry32(hashStr('NEONGLIDE-GOAL-v1:' + dateStr)), kinds = ['star', 'glass', 'close', 'boost', 'mult'], out = [];
+    for (let i = 0; i < RUN_N; i++) {
+      const list = courses[i], panes = list.filter(g => g.gaps.some(p => p.glass)).length;
+      const can = kinds.filter(k => k !== 'glass' || panes >= 3), k = can[(r() * can.length) | 0];
+      kinds.splice(kinds.indexOf(k), 1);
+      let n = 0;
+      if (k === 'star') n = Math.max(3, Math.round(list.reduce((a, g) => a + g.coins.length, 0) * 0.3));
+      else if (k === 'glass') n = Math.max(2, Math.round(panes * 0.5));
+      else if (k === 'close') n = [7, 14, 11][i];
+      else if (k === 'boost') n = [6, 11, 9][i];
+      else n = [5, 8, 9][i];
+      out.push({ k, n });
+    }
+    return out;
+  })();
+  const goalOf = i => GOALS[i];
+  const goalText = i => T('goal_' + GOALS[i].k).replace('{n}', GOALS[i].n);
+  const GOAL_ICON = { star: '★', glass: '💠', close: '↕', boost: '⚡', mult: '×' };
+  let starN = 0, closeN = 0, boostN = 0, smashN = 0, topMult = 1;      // 이번 판에서 한 것
+  let goalJust = false, shipJust = -1;                                 // 이번 판에서 해냈나 / 새로 열린 기체
+  function goalNow() {
+    const k = GOALS[runIdx].k;
+    return k === 'star' ? starN : k === 'glass' ? smashN : k === 'close' ? closeN : k === 'boost' ? boostN : topMult;
+  }
+  function checkGoal() {
+    if (finished || goalDone[runIdx] || goalNow() < GOALS[runIdx].n) return;
+    goalDone[runIdx] = true; goalTotal++; goalJust = true;
+    const si = SHIPS.findIndex(q => q.at === goalTotal);
+    if (si > 0) { shipJust = si; hangarAt = si; }
+    try { localStorage.setItem(GOAL_KEY, JSON.stringify({ d: dateStr, b: goalDone, t: goalTotal })); } catch (_) {}
+    banner = '🎯 ' + T('goalDone'); hintT = 2;
+    burst(player.x, player.y, '#39ff88', 22);
+    goalSfx();
+  }
+  // 위쪽 날개 반쪽의 꼭짓점(아래쪽은 뒤집어 그린다). 맞는 크기는 모두 같다
+  const SHIPS = [
+    { id: 'NOVA', at: 0, wing: [[7, -3], [-15, -15], [-10, -2]], fill: '#27356f', edge: '#00f0ff', body: '#eafcff', cab: '#1b2a6b' },
+    { id: 'MANTA', at: 3, wing: [[14, -3], [2, -13], [-13, -19], [-8, -9], [-17, -5], [-9, -2]], fill: '#0b4a4f', edge: '#39ffcf', body: '#d9fff4', cab: '#06343a' },
+    { id: 'FALCON', at: 8, wing: [[10, -3], [-2, -8], [-6, -19], [-13, -18], [-12, -8], [-19, -7], [-11, -2]], fill: '#5a3a08', edge: '#ffc93c', body: '#fff6dc', cab: '#4a2c00' },
+    { id: 'VIPER', at: 15, wing: [[16, -2], [4, -6], [12, -15], [-6, -12], [-18, -17], [-11, -2]], fill: '#1d4a12', edge: '#8dff3c', body: '#efffe0', cab: '#12330a' },
+    { id: 'ORCHID', at: 24, wing: [[8, -3], [6, -12], [-3, -20], [-9, -12], [-20, -14], [-14, -6], [-18, -2]], fill: '#5b1160', edge: '#ff7af0', body: '#ffe9fd', cab: '#470b4c' },
+    { id: 'PHOENIX', at: 36, wing: [[12, -3], [3, -9], [-2, -21], [-8, -12], [-16, -20], [-14, -9], [-24, -10], [-13, -2]], fill: '#7a1c0c', edge: '#ff8a3c', body: '#fff0d8', cab: '#5a1206' },
+  ];
+  let ship = 0;
+  try { ship = Math.max(0, SHIPS.findIndex(q => q.id === localStorage.getItem('ng-ship'))); } catch (_) {}
+  if (SHIPS[ship].at > goalTotal) ship = 0;
+  let hangarAt = ship;                                                 // 격납고에서 보고 있는 기체 (잠긴 것도 볼 수 있다)
+  function wingPath(c, w, sy) { c.moveTo(w[0][0], w[0][1] * sy); for (let i = 1; i < w.length; i++) c.lineTo(w[i][0], w[i][1] * sy); }
+  function drawHull(c, q, wingFill, edge, body) {
+    c.fillStyle = wingFill;
+    for (const sy of [1, -1]) { c.beginPath(); wingPath(c, q.wing, sy); c.lineTo(-9, 0); c.lineTo(7, 0); c.closePath(); c.fill(); }
+    c.strokeStyle = edge; c.lineWidth = 1.8; c.lineJoin = 'round';
+    c.beginPath(); wingPath(c, q.wing, 1); wingPath(c, q.wing, -1); c.stroke();
+    c.fillStyle = body;
+    c.beginPath(); c.moveTo(21, 0); c.quadraticCurveTo(6, -6.5, -12, -4.5); c.lineTo(-9, 0); c.lineTo(-12, 4.5); c.quadraticCurveTo(6, 6.5, 21, 0); c.closePath(); c.fill();
+    c.fillStyle = q.cab;
+    c.beginPath(); c.ellipse(5, 0, 5.2, 2.3, 0, 0, 7); c.fill();
+    c.lineJoin = 'miter';
+  }
+  function renderHangar() {
+    const q = SHIPS[hangarAt], open = q.at <= goalTotal, cv = document.getElementById('ship-pic'), c = cv.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+    c.setTransform(4.2, 0, 0, 4.2, cv.width / 2 + 4, cv.height / 2);
+    c.globalAlpha = open ? 0.55 : 0.2; c.drawImage(dotGlow(q.edge), -34, -26, 68, 52); c.globalAlpha = 1;
+    if (open) drawHull(c, q, q.fill, q.edge, q.body); else drawHull(c, { wing: q.wing, cab: '#0c0820' }, '#191233', '#5d5488', '#2a2150');
+    document.getElementById('ship-name').textContent = (open ? '' : '🔒 ') + q.id;
+    const next = SHIPS.find(w => w.at > goalTotal);
+    document.getElementById('ship-need').textContent = !open ? '🎯 ' + T('shipNeed').replace('{n}', q.at - goalTotal)
+      : (next ? '🎯 ' + goalTotal + ' / ' + next.at : '🎯 ' + goalTotal);
+    document.getElementById('hangar').classList.toggle('fresh', shipJust === hangarAt);
+  }
+  function turnHangar(d) {
+    hangarAt = (hangarAt + d + SHIPS.length) % SHIPS.length;
+    if (SHIPS[hangarAt].at <= goalTotal) { ship = hangarAt; try { localStorage.setItem('ng-ship', SHIPS[ship].id); } catch (_) {} }
+    renderHangar();
+  }
+  for (const [id, d] of [['ship-prev', -1], ['ship-next', 1]]) {
+    const b = document.getElementById(id);
+    b.addEventListener('pointerdown', e => e.stopPropagation());
+    b.addEventListener('click', e => { e.stopPropagation(); turnHangar(d); });
   }
 
   const DAY_KEY = 'ng-days';
@@ -1264,7 +1479,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     speed = CUR.s0;
     speedF = 1; keyThrottle = 0; mouseBrake = false; touchBrake = false; touchBoost = false;
     ptrZone.clear();
-    energy = 100;
+    energy = 100; drained = drainHeld = false; gainT = 0; hintT = 0;
+    starN = closeN = boostN = smashN = 0; topMult = 1; goalJust = false; shipJust = -1;
     invulnT = 0;
     gatesPassed = 0;
     gateSeq = 0;
@@ -1278,6 +1494,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     mouseRise = false; keyRise = 0; touchRise = false;
     ghostRec = [];
     ghostFrozen = false; ghostFreezeScore = 0;
+    hinted = 0;
     for (let i = 0; i < 6; i++) pushNextGate();
   }
 
@@ -1294,7 +1511,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   }
   // 펄스 게이트의 현재 통로 반높이
   function gapHalf(g, gp2) {
-    if (!g.pulseAmp) return gp2.half;
+    if (!g.pulseAmp || gp2.glass) return gp2.half;
     return gp2.half * (1 + g.pulseAmp * Math.sin(elapsed * 2.6 + g.pulse));
   }
   const LASER_FRAC = 0.55;
@@ -1412,6 +1629,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   function passSfx() { tone(520 + Math.min(500, gatesPassed * 18), 0.09, 'sine', 0.14, { slideTo: 820 + Math.min(500, gatesPassed * 18) }); }
   function coinSfx() { tone(1318.5, 0.07, 'square', 0.07); setTimeout(() => tone(1760, 0.1, 'square', 0.07), 60); }
   function multSfx() { tone(880, 0.09, 'triangle', 0.09); setTimeout(() => tone(1174.7, 0.09, 'triangle', 0.09), 70); setTimeout(() => tone(1760, 0.14, 'triangle', 0.09), 140); }
+  function smashSfx() { noiseHit(0.28, 0.3, 'highpass', 3200); noiseHit(0.09, 0.22, 'bandpass', 900, 0.7); tone(2600, 0.16, 'triangle', 0.08, { slideTo: 1500 }); setTimeout(() => tone(3400, 0.2, 'sine', 0.05, { slideTo: 2300, echo: true }), 45); tone(130, 0.16, 'sine', 0.3, { slideTo: 50 }); }
+  function drainSfx() { tone(420, 0.32, 'sawtooth', 0.08, { slideTo: 90, lp: 1400, lpEnd: 200 }); }
+  function goalSfx() { [659.3, 830.6, 987.8, 1318.5].forEach((f, i) => setTimeout(() => tone(f, i === 3 ? 0.35 : 0.1, 'triangle', 0.12, { echo: i === 3 }), i * 75)); }
   function dieSfx() { tone(320, 0.5, 'sawtooth', 0.22, { slideTo: 50 }); noiseHit(0.35, 0.2, 'highpass', 700); }
 
   const muteBtn = document.getElementById('mute');
@@ -1830,9 +2050,18 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     // 시간 기준이면 브레이크를 많이 쓴 사람의 코스가 더 빨라져 똑같은 코스가 아니게 된다.
     speed += (curSpeedTarget() - speed) * Math.min(1, dt * 1.8);
     // 브레이크/부스트: 감속 ×0.45, 가속 ×1.65 — 에너지 소모/회복
-    const thr = throttleNow();
-    if (thr !== 0) energy = Math.max(0, energy - (thr > 0 ? 30 : 22) * dt);
-    else energy = Math.min(100, energy + 18 * dt);
+    const want = throttleWant();
+    if (drained) {
+      if (want === 0) drainHeld = false;
+      if (!drainHeld && energy >= E_READY) drained = false;
+    }
+    const thr = drained ? 0 : want;
+    if (thr !== 0) {
+      energy = Math.max(0, energy - (thr > 0 ? E_BOOST : E_BRAKE) * dt);
+      if (energy === 0) { drained = drainHeld = true; drainSfx(); }
+    } else energy = Math.min(100, energy + E_REST * dt);
+    if (gainT > 0) gainT -= dt;
+    if (hintT > 0) hintT -= dt;
     const tgtF = thr > 0 ? 1.65 : (thr < 0 ? 0.45 : 1);
     speedF += (tgtF - speedF) * Math.min(1, dt * 6);
     const spd = speed * speedF;
@@ -1899,18 +2128,23 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           const half = gapHalf(g, gp2), c = gp2.cy + dy;
           if (player.y > c - half + 10 && player.y < c + half - 10) { inGap = { gp: gp2, c, half }; break; }
         }
+        // 유리벽: 부스트로 달리는 중이면 깨고 지나간다. 아니면 벽이다
+        if (inGap && inGap.gp.glass && !inGap.gp.broken) {
+          if (speedF > 1.25) smash(g, inGap); else inGap = null;
+        }
         if (!inGap) {
           // 벽 충돌: MAX면 −10★ 하고 가장 가까운 통로로 이동해 생존
           if (maxShield(10)) {
+            g.hit = true;
             let best = g.gaps[0], bd = Infinity;
-            for (const gp2 of g.gaps) { const d = Math.abs((gp2.cy + dy) - player.y); if (d < bd) { bd = d; best = gp2; } }
+            for (const gp2 of g.gaps) { if (gp2.glass) continue; const d = Math.abs((gp2.cy + dy) - player.y); if (d < bd) { bd = d; best = gp2; } }
             player.y = best.cy + dy; player.vy = 0;
           } else return die();
         } else if (inGap.gp.laser && laserOn(inGap.gp.laser)) {
           const [la, lb] = laserSeg(inGap.gp, inGap.c, inGap.half);
           if (player.y > la && player.y < lb) {
             // 레이저 충돌: MAX면 −5★ 하고 통로 반대편으로 밀려나며 생존
-            if (maxShield(5)) { player.y = inGap.gp.segTop ? (inGap.c + inGap.half - 14) : (inGap.c - inGap.half + 14); player.vy = 0; }
+            if (maxShield(5)) { g.hit = true; player.y = inGap.gp.segTop ? (inGap.c + inGap.half - 14) : (inGap.c - inGap.half + 14); player.vy = 0; }
             else return die();
           }
         }
@@ -1925,33 +2159,38 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           const half = gapHalf(g, gp2), c = gp2.cy + dy2;
           if (player.y > c - half && player.y < c + half) { th = { gp: gp2, c, half }; break; }
         }
-        let gain = SC_GATE * mult, skill = false, label = '';
-        if (th) {
+        // 방패로 버틴 관문, 무적인 동안 벽을 뚫고 지나간 관문에는 점수도 체인도 없다
+        const miss = g.hit || !th || (th.gp.glass && !th.gp.broken);
+        if (miss) th = null;
+        let gain = miss ? 0 : SC_GATE * mult, skill = false, label = '';
+        if (th && th.gp.glass) {
+          gain += SC_SMASH * mult; skill = true; label = 'SMASH';
+        } else if (th) {
           // 아슬아슬한 라인 — 통로가 좁을수록 기준도 함께 좁아진다
           const edge = Math.min(player.y - (th.c - th.half), (th.c + th.half) - player.y);
           // 통로의 바깥쪽 절반으로 지나가면 CLOSE — 가운데는 안전하지만 점수가 없다
           if (edge < Math.min(55, th.half * 0.5)) {
-            gain += SC_CLOSE * mult; skill = true; label = 'CLOSE';
+            gain += SC_CLOSE * mult; skill = true; label = 'CLOSE'; closeN++; charge(E_CLOSE);
           }
           // 꺼진 레이저 구간을 뚫고 통과
           if (th.gp.laser) {
             const [la, lb] = laserSeg(th.gp, th.c, th.half);
             if (player.y > la && player.y < lb) {
-              gain += SC_THREAD * mult; skill = true; label = 'THREAD';
+              gain += SC_THREAD * mult; skill = true; label = 'THREAD'; charge(E_THREAD);
             }
           }
         }
         // 부스트를 켠 채로 통과
-        if (speedF > 1.25) { gain += SC_BOOST * mult; skill = true; label = label ? label + '+BOOST' : 'BOOST'; }
+        if (!miss && speedF > 1.25) { gain += SC_BOOST * mult; skill = true; boostN++; label = label ? label + '+BOOST' : 'BOOST'; }
         score += gain;
         if (skill) {
-          chain += CHAIN_SKILL;
+          addChain(CHAIN_SKILL);
           cleanGates++;
           popup(px + 24, player.y - 46, label + ' +' + gain, '#ff2df7');
-        } else {
+        } else if (!miss) {
           // 밋밋하게 지나가면 체인이 깎인다 — ×10을 유지하려면 계속 붙어서 달려야 한다
           if (chain > 0 && mult > 1) popup(px + 24, player.y - 46, 'CHAIN −', '#8f9ac4');
-          chain = Math.max(0, chain - CHAIN_PENALTY);
+          addChain(-CHAIN_PENALTY);
           popup(px + 24, player.y - 26, '+' + gain, g.color);
         }
         const nm = syncMult();
@@ -1961,6 +2200,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           popup(px, player.y - 86, mult >= 10 ? '★ MAX POWER!' : '×' + mult, mult >= 10 ? '#ff2df7' : (up ? '#ffe14d' : '#8f9ac4'));
           if (up) { multSfx(); if (mult >= 10) burst(px, player.y, '#ff2df7', 24); }
         }
+        topMult = Math.max(topMult, mult);
+        checkGoal();
         if (g.finish) onFinish();
         else if (g.idx % 10 === 0 && g.idx < CUR.len) {
           popup(W * 0.5, H * 0.3, '🚩 ' + g.idx + ' / ' + CUR.len, '#ffe14d');
@@ -1971,6 +2212,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         updateHud();
       }
     }
+    glassHint();
     while (gates.length && gates[0].x < -60) gates.shift();
     while (gates.length < 6) pushNextGate();
 
@@ -1982,13 +2224,16 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         const gain = SC_STAR * mult;
         score += gain;
         popup(c.x, c.y - 22, '★ +' + gain, '#ffe14d');
-        chain++;                              // 별도 체인을 이어준다
+        addChain(1);                          // 별도 체인을 이어준다
+        starN++; charge(E_STAR);
         const nm = syncMult();
         if (nm !== mult) {
           mult = nm;
           popup(c.x, c.y - 52, mult >= 10 ? '★ MAX POWER!' : '×' + mult, mult >= 10 ? '#ff2df7' : '#ffe14d');
           if (mult >= 10) burst(c.x, c.y, '#ff2df7', 24);
         }
+        topMult = Math.max(topMult, mult);
+        checkGoal();
         coinSfx();
         burst(c.x, c.y, '#ffe14d', 12);
         updateHud();
@@ -2010,6 +2255,26 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     }
     if (shakeT > 0) shakeT -= dt;
     if (pressFx > 0) pressFx -= dt;
+  }
+
+  // 유리벽을 깨는 순간: 조각이 앞으로 쏟아지고, 화면이 짧게 흔들리고, 배터리가 찬다. 점수는 관문을 지날 때 준다
+  function smash(g, at) {
+    at.gp.broken = true;
+    smashN++; charge(E_SMASH);
+    shakeT = Math.max(shakeT, 0.2);
+    for (let i = 0; i < 26; i++) {
+      const y = at.c + (Math.random() * 2 - 1) * at.half, a = (Math.random() - 0.5) * 1.5, v = 220 + Math.random() * 420;
+      particles.push({ x: g.x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + (y - at.c) * 3, life: 0.35 + Math.random() * 0.5, color: i % 3 ? '#8dffd0' : '#ffffff' });
+    }
+    try { if (!smashed) { smashed = true; localStorage.setItem('ng-smashed', '1'); } } catch (_) {}
+    smashSfx();
+  }
+  let smashed = false, hinted = 0;
+  try { smashed = localStorage.getItem('ng-smashed') === '1'; } catch (_) {}
+  // 아직 한 번도 깨 보지 않은 사람에게만, 유리벽이 다가올 때 방법을 알려준다 (한 판에 두 번까지)
+  function glassHint() {
+    if (smashed || hintT > 0 || hinted >= 2) return;
+    for (const g of gates) if (!g.told && g.x > player.x + 300 && g.x < W - 60 && g.gaps.some(p => p.glass)) { g.told = true; hinted++; banner = '💠 ' + T('glassHint'); hintT = 2.4; return; }
   }
 
   // 피니시 라인 통과 — 여기서 공식 기록이 확정되고, 이후는 오버드라이브 보너스 구간
@@ -2044,6 +2309,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     document.getElementById('score-live').textContent = '';
     document.getElementById('mult-badge').textContent = '';
     document.getElementById('gate-badge').textContent = '';
+    document.getElementById('goal-badge').textContent = '';
     // 무료 이어하기 1회 (3게이트 이상 진행 시)
     if (!reviveUsed && gatesPassed >= 3) {
       setTimeout(showRevive, 450);
@@ -2088,7 +2354,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     holding = false; arcT = 0; keyThrottle = 0; mouseBrake = false;
     mouseRise = false; keyRise = 0;
     recomputeTouch();                      // 죽을 때부터 누르고 있던 손가락은 부활하자마자 다시 듣는다
-    energy = 100;
+    energy = 100; drained = drainHeld = false;
     invulnT = 0;
     state = 'play';
     updateHud();
@@ -2111,11 +2377,13 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       const rn = document.createElement('span'); rn.className = 'rn'; rn.textContent = 'RUN ' + (i + 1);
       const rl = document.createElement('span'); rl.className = 'rl';
       rl.textContent = open ? T('runTag' + (i + 1)) : T('lockedRow').replace('{n}', i);
+      const rg = document.createElement('span'); rg.className = 'rg' + (goalDone[i] ? ' done' : '');
+      rg.textContent = '🎯 ' + goalText(i) + (goalDone[i] ? ' ✓' : '');
       const rm = document.createElement('span'); rm.className = 'rm';
       rm.textContent = open ? (MEDAL_ICON[med] || (runClear[i] ? '✓' : '')) : '🔒';
       const rs = document.createElement('span'); rs.className = 'rs';
       rs.textContent = runBest[i] ? runBest[i].toLocaleString() : '—';
-      row.appendChild(rn); row.appendChild(rl); row.appendChild(rm); row.appendChild(rs);
+      row.appendChild(rn); row.appendChild(rl); row.appendChild(rm); row.appendChild(rs); row.appendChild(rg);
       if (open) {
         row.addEventListener('click', ev => { ev.stopPropagation(); startGame(i); });
         row.addEventListener('pointerdown', ev => ev.stopPropagation());
@@ -2138,7 +2406,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       }
     }
     const bs = document.getElementById('btn-start');
-    bs.textContent = done ? T('startImprove') : T('startRun').replace('{n}', nxt + 1);
+    // 세 코스를 다 끝낸 뒤에는 '기록 올리기'라고 썼는데, 점수를 순위에 올리는 단추로 읽혔다 — 어느 코스를 다시 달리는지 적는다
+    bs.textContent = done ? '▶ ' + T('retryRun').replace('{n}', nxt + 1) : T('startRun').replace('{n}', nxt + 1);
   }
 
   function renderCalendar() {
@@ -2179,6 +2448,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       ml.classList.add('hidden');
       ml.textContent = '';
     }
+    const gl = document.getElementById('goal-line');
+    gl.classList.toggle('done', r.goal.done);
+    gl.textContent = '🎯 ' + (r.goal.just ? T('goalDone') : goalText(r.run) + (r.goal.done ? ' ✓' : ' · ' + r.goal.now + ' / ' + GOALS[r.run].n))
+      + (r.goal.ship > 0 ? '  🛸 ' + T('newShip').replace('{s}', SHIPS[r.goal.ship].id) : '');
     const ol = document.getElementById('overdrive-line');
     ol.classList.toggle('hidden', !r.overdrive);
     ol.textContent = r.overdrive ? T('overdriveLine').replace('{n}', r.overdrive) : '';
@@ -2244,12 +2517,14 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       }
     }
     lastRun = { best, gatesPassed, isNewBest, official, overdrive, medal, nextCut, finished, clearTime,
-                run: runIdx, len: CUR.len, justUnlocked, dayDone, total: submitScore };
+                run: runIdx, len: CUR.len, justUnlocked, dayDone, total: submitScore,
+                goal: { done: goalDone[runIdx], just: goalJust, now: goalNow(), ship: shipJust } };
     renderOverTexts();
     document.getElementById('new-best').classList.toggle('hidden', !isNewBest);
     document.getElementById('rank-hint').textContent = '';
     renderCalendar();
     renderRuns();
+    renderHangar();
     const csEl = document.getElementById('streak');
     const cs = clearStreak();
     if (cs > 0) csEl.textContent = T('clearStreak').replace('{n}', cs);
@@ -2368,6 +2643,21 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           ctx.fillText('🏁 FINISH', g.x, 58);
         }
         ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+        // 유리벽: 초록빛 판 + 빗금 + 번개. 부스트가 걸려 있으면 밝아져 '지금 깰 수 있다'를 알린다
+        for (let k = 0; k < ng; k++) {
+          const gp2 = g.sorted[k];
+          if (!gp2.glass || gp2.broken) continue;
+          const y0 = GAP_TOP[k], h = GAP_BOT[k] - y0, ready = speedF > 1.25;
+          ctx.globalAlpha = ready ? 0.62 : 0.3; ctx.fillStyle = '#39ffb0';
+          ctx.beginPath(); ctx.roundRect(g.x - 12, y0, 24, h, 3); ctx.fill();
+          ctx.globalAlpha = ready ? 1 : 0.8; ctx.strokeStyle = ready ? '#ffffff' : '#8dffd0'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(g.x - 12, y0, 24, h, 3);
+          ctx.moveTo(g.x - 12, y0 + 26); ctx.lineTo(g.x + 12, y0 + 8); ctx.moveTo(g.x - 12, y0 + h - 8); ctx.lineTo(g.x + 12, y0 + h - 26); ctx.stroke();
+          const s2 = 1.15 + 0.12 * Math.sin(t * 7);
+          ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 1;
+          const cy2 = y0 + h / 2;
+          ctx.beginPath(); ctx.moveTo(g.x + 3 * s2, cy2 - 13 * s2); ctx.lineTo(g.x - 7 * s2, cy2 + 2 * s2); ctx.lineTo(g.x - 1 * s2, cy2 + 2 * s2); ctx.lineTo(g.x - 3 * s2, cy2 + 13 * s2); ctx.lineTo(g.x + 7 * s2, cy2 - 2 * s2); ctx.lineTo(g.x + 1 * s2, cy2 - 2 * s2); ctx.closePath(); ctx.fill();
+        }
         // 레이저: 켜지면 붉게, 켜지기 직전엔 흐릿한 예고
         for (let k = 0; k < ng; k++) {
           const gp2 = g.sorted[k];
@@ -2530,15 +2820,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         }
         ctx.globalAlpha = 1;
         // 날개: 뒤로 젖힌 판 두 장 + 빛나는 앞 모서리, 그 위에 뾰족한 몸통과 조종석
-        ctx.fillStyle = lowE ? '#7a1830' : '#27356f';
-        ctx.beginPath(); ctx.moveTo(7, -3); ctx.lineTo(-15, -15); ctx.lineTo(-10, -2); ctx.lineTo(-10, 2); ctx.lineTo(-15, 15); ctx.lineTo(7, 3); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = haloColor; ctx.lineWidth = 1.8; ctx.lineJoin = 'round';
-        ctx.beginPath(); ctx.moveTo(7, -3); ctx.lineTo(-15, -15); ctx.moveTo(7, 3); ctx.lineTo(-15, 15); ctx.stroke();
-        ctx.fillStyle = bodyColor;
-        ctx.beginPath(); ctx.moveTo(21, 0); ctx.quadraticCurveTo(6, -6.5, -12, -4.5); ctx.lineTo(-9, 0); ctx.lineTo(-12, 4.5); ctx.quadraticCurveTo(6, 6.5, 21, 0); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#1b2a6b';
-        ctx.beginPath(); ctx.ellipse(5, 0, 5.2, 2.3, 0, 0, 7); ctx.fill();
-        ctx.lineJoin = 'miter';
+        const sk = SHIPS[ship];
+        drawHull(ctx, sk, lowE ? '#7a1830' : sk.fill, lowE ? haloColor : sk.edge, lowE ? bodyColor : sk.body);
         ctx.restore();
       }
     }
@@ -2546,15 +2829,27 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
     // 에너지 바 + 비행거리 (우주 스케일)
     if (state === 'play' || state === 'paused') {
-      const bw = 200, bx = (W - bw) / 2, by = H - 30;
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.fillRect(bx, by, bw, 8);
-      ctx.fillStyle = energy < 25 ? '#ff2d55' : (speedF > 1.15 ? '#39ff88' : '#00f0ff');
-      ctx.fillRect(bx, by, bw * (energy / 100), 8);
+      const bw = 280, bx = (W - bw) / 2, by = H - 34, bh = 13;
+      ctx.fillStyle = 'rgba(5,1,15,0.6)';
+      ctx.beginPath(); ctx.roundRect(bx - 3, by - 3, bw + 6, bh + 6, 9); ctx.fill();
+      ctx.strokeStyle = drained ? '#ff2d55' : (gainT > 0 ? '#ffffff' : 'rgba(160,190,255,0.45)'); ctx.lineWidth = gainT > 0 || drained ? 2.4 : 1.4; ctx.stroke();
+      ctx.fillStyle = drained ? '#8a3350' : (energy < E_READY ? '#ff2d55' : (gainT > 0 ? '#c8ffe4' : (speedF > 1.15 ? '#39ff88' : '#00f0ff')));
+      if (energy > 1) { ctx.beginPath(); ctx.roundRect(bx, by, Math.max(6, bw * (energy / 100)), bh, 6); ctx.fill(); }
+      ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(bx + bw * E_READY / 100 - 1, by, 2, bh);
       ctx.textAlign = 'center';
-      ctx.font = '700 13px "Segoe UI", sans-serif';
+      if (drained) {
+        ctx.font = '800 19px "Segoe UI", sans-serif'; ctx.fillStyle = '#ffb3c4';
+        ctx.fillText(T(drainHeld ? 'drainHold' : 'drainWait'), W / 2, by - 14);
+      }
+      if (hintT > 0) {
+        const f = Math.min(1, hintT * 2.5); ctx.globalAlpha = f;
+        ctx.font = '800 26px "Segoe UI", sans-serif'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(5,1,15,0.85)';
+        ctx.strokeText(banner, W / 2, 112); ctx.fillStyle = '#b8ffe0'; ctx.fillText(banner, W / 2, 112);
+        ctx.globalAlpha = 1;
+      }
+      ctx.font = '700 15px "Segoe UI", sans-serif';
       ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      ctx.fillText('⚡', bx - 14, by + 8);
+      ctx.fillText('⚡', bx - 16, by + 12);
       ctx.font = '700 15px "Segoe UI", sans-serif';
       ctx.fillStyle = '#9fd8ff';
       const km = Math.floor(dist / 10);
@@ -2826,7 +3121,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   // 그림 글자(🛡 🚩 🏁 ★)는 처음 쓰는 순간 글꼴을 읽느라 한 프레임이 멈칫한다 — 달리기 전에 한 번씩 그려 둔다
   function warmGlyphs() {
     const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 64; c.height = 32;
-    for (const f of ['800 19px', '800 26px', '700 15px', '800 16px', '800 20px']) { x.font = f + ' "Segoe UI", sans-serif'; x.fillText('🛡🚩🏁⏱★⚡🛸−×+0123456789 CLOSETHREADBOOST', 0, 20); }
+    for (const f of ['800 19px', '800 26px', '700 15px', '800 16px', '800 20px']) { x.font = f + ' "Segoe UI", sans-serif'; x.fillText('🛡🚩🏁⏱★⚡🛸💠🎯−×+0123456789 CLOSETHREADBOOSTSMASH', 0, 20); }
     for (const n of NEONS) { barGlow(n); dotGlow(n); }
   }
   setTimeout(warmGlyphs, 300);
